@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lifeline AI</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+background:#07111f;
+color:white;
+overflow-x:hidden;
+}
+
+body::before{
+content:"";
+position:fixed;
+width:300%;
+height:300%;
+background:
+radial-gradient(circle,#00ffee22 1px,transparent 1px);
+background-size:40px 40px;
+animation:move 40s linear infinite;
+z-index:-1;
+}
+
+@keyframes move{
+from{transform:translate(0,0);}
+to{transform:translate(-400px,-400px);}
+}
+
+header{
+padding:30px;
+text-align:center;
+background:#0b1d35;
+box-shadow:0 0 20px cyan;
+}
+
+header h1{
+font-size:40px;
+color:#00ffee;
+}
+
+header p{
+margin-top:10px;
+color:#b0dfff;
+}
+
+.container{
+width:90%;
+max-width:900px;
+margin:auto;
+padding:30px;
+}
+
+.card{
+background:rgba(255,255,255,.05);
+backdrop-filter:blur(12px);
+border:1px solid #00ffee55;
+border-radius:15px;
+padding:25px;
+margin-bottom:25px;
+}
+
+h2{
+margin-bottom:15px;
+color:#00ffee;
+}
+
+label{
+display:block;
+margin-top:15px;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin-top:5px;
+background:#13263f;
+color:white;
+border:none;
+border-radius:8px;
+}
+
+button{
+margin-top:25px;
+padding:15px;
+width:100%;
+background:#00ffee;
+border:none;
+border-radius:10px;
+font-size:18px;
+cursor:pointer;
+font-weight:bold;
+transition:.3s;
+}
+
+button:hover{
+background:#00bbff;
+transform:scale(1.03);
+}
+
+.meter{
+width:220px;
+height:220px;
+border-radius:50%;
+margin:30px auto;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:40px;
+font-weight:bold;
+background:conic-gradient(lime 0deg,#222 0deg);
+box-shadow:0 0 30px cyan;
+}
+
+#status{
+text-align:center;
+font-size:24px;
+margin-top:20px;
+}
+
+#advice{
+margin-top:20px;
+line-height:1.7;
+}
+
+.heart{
+width:70px;
+height:70px;
+margin:20px auto;
+background:red;
+transform:rotate(-45deg);
+animation:beat .9s infinite;
+}
+
+.heart:before,.heart:after{
+content:"";
+position:absolute;
+width:70px;
+height:70px;
+background:red;
+border-radius:50%;
+}
+
+.heart:before{
+top:-35px;
+left:0;
+}
+
+.heart:after{
+left:35px;
+top:0;
+}
+
+@keyframes beat{
+0%,100%{
+transform:rotate(-45deg) scale(1);
+}
+50%{
+transform:rotate(-45deg) scale(1.2);
+}
+}
+
+footer{
+text-align:center;
+padding:25px;
+opacity:.7;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>LIFELINE AI</h1>
+<p>AI Respiratory Wellness Assessment</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Health Information</h2>
+
+<label>Age</label>
+<input type="number" id="age">
+
+<label>Smoking</label>
+<select id="smoke">
+<option>No</option>
+<option>Sometimes</option>
+<option>Daily</option>
+</select>
+
+<label>Shortness of Breath</label>
+<select id="breath">
+<option>No</option>
+<option>Mild</option>
+<option>Severe</option>
+</select>
+
+<label>Blood Oxygen (%)</label>
+<input type="number" id="oxygen" value="98">
+
+<button onclick="calculate()">Run AI Assessment</button>
+
+</div>
+
+<div class="card">
+
+<div class="heart"></div>
+
+<div class="meter" id="meter">
+0%
+</div>
+
+<div id="status">
+Waiting...
+</div>
+
+<div id="advice">
+
+</div>
+
+</div>
+
+<footer>
+Lifeline AI • Educational only • Not a medical diagnosis
+</footer>
+
+<script>
+function calculate(){
+
+let score=0;
+
+let age=Number(document.getElementById("age").value);
+let smoke=document.getElementById("smoke").value;
+let breath=document.getElementById("breath").value;
+let oxygen=Number(document.getElementById("oxygen").value);
+
+if(age>60)score+=20;
+if(age>40)score+=10;
+
+if(smoke=="Sometimes")score+=15;
+if(smoke=="Daily")score+=30;
+
+if(breath=="Mild")score+=20;
+if(breath=="Severe")score+=40;
+
+if(oxygen<95)score+=25;
+if(oxygen<90)score+=30;
+if(score>100)score=100;
+
+let meter=document.getElementById("meter");
+let status=document.getElementById("status");
+let advice=document.getElementById("advice");
+
+let angle=score*3.6;
+
+let colour="lime";
+
+if(score>=30) colour="gold";
+if(score>=60) colour="orange";
+if(score>=80) colour="red";
+
+meter.style.background=
+`conic-gradient(${colour} ${angle}deg,#222 ${angle}deg)`;
+
+meter.innerHTML=score+"%";
+
+let text="";
+
+if(score<30){
+status.innerHTML="🟢 Low Risk";
+text=`
+<p>Your responses suggest a low estimated breathing wellness risk.</p>
+<ul>
+<li>Exercise regularly</li>
+<li>Stay hydrated</li>
+<li>Avoid smoking</li>
+<li>Get enough sleep</li>
+</ul>`;
+}
+
+else if(score<60){
+status.innerHTML="🟡 Moderate Risk";
+text=`
+<p>Your answers suggest some breathing concerns.</p>
+<ul>
+<li>Reduce smoke exposure</li>
+<li>Monitor symptoms</li>
+<li>Exercise carefully</li>
+<li>Consider discussing persistent symptoms with a healthcare professional.</li>
+</ul>`;
+}
+
+else{
+status.innerHTML="🔴 High Risk";
+text=`
+<p>Your answers indicate significant breathing concerns.</p>
+<ul>
+<li>Seek medical advice promptly.</li>
+<li>If you have severe shortness of breath, chest pain, blue lips, or confusion, seek emergency medical care immediately.</li>
+<li>Avoid smoking.</li>
+<li>Rest and follow professional medical guidance.</li>
+</ul>`;
+}
+
+advice.innerHTML=text;
+
+let history=JSON.parse(localStorage.getItem("lifelineHistory")||"[]");
+
+history.push({
+date:new Date().toLocaleString(),
+score:score
+});
+
+localStorage.setItem(
+"lifelineHistory",
+JSON.stringify(history)
+);
+
+}
+
+window.onload=function(){
+
+let history=JSON.parse(localStorage.getItem("lifelineHistory")||"[]");
+
+if(history.length>0){
+
+let last=history[history.length-1];
+
+document.getElementById("advice").innerHTML+=
+"<hr style='margin:20px 0;border-color:#00ffee55'>" +
+"<b>Last Assessment</b><br>" +
+last.date +
+"<br>Score: "+last.score+"%";
+
+}
+
+}
+</script>
+<div class="card">
+<h2>🫁 Breathing Exercise</h2>
+
+<p id="breathText">Press Start</p>
+
+<button onclick="startBreathing()">Start 60 Second Exercise</button>
+
+<hr style="margin:20px 0">
+
+<button onclick="window.print()">🖨️ Print Report</button>
+
+<button onclick="clearHistory()">🗑️ Clear Saved History</button>
+</div>
+
+<script>
+
+function clearHistory(){
+localStorage.removeItem("lifelineHistory");
+alert("Assessment history cleared.");
+location.reload();
+}
+
+function startBreathing(){
+
+let phases=[
+"Inhale...",
+"Hold...",
+"Exhale...",
+"Hold..."
+];
+
+let phase=0;
+let seconds=60;
+
+let text=document.getElementById("breathText");
+
+text.innerHTML="Starting...";
+
+let timer=setInterval(function(){
+
+text.innerHTML=
+phases[phase]+"<br><br>"+seconds+" seconds remaining";
+
+seconds--;
+
+if(seconds%4===0){
+phase++;
+if(phase>=phases.length){
+phase=0;
+}
+}
+
+if(seconds<0){
+clearInterval(timer);
+text.innerHTML="✅ Exercise Complete! Great job.";
+}
+
+},1000);
+
+}
+
+document.addEventListener("keydown",function(e){
+
+if(e.key==="Enter"){
+calculate();
+}
+
+if(e.key==="Escape"){
+clearHistory();
+}
+
+});
+
+</script>
+<div class="card">
+<h2>🤖 Lifeline AI Assistant</h2>
+
+<input id="question" placeholder="Ask about breathing, asthma, oxygen..." style="width:100%;padding:12px;border-radius:8px;">
+<button onclick="askAI()">Ask Lifeline AI</button>
+
+<div id="aiAnswer" style="margin-top:20px;line-height:1.7;"></div>
+</div>
+
+<script>
+
+function askAI(){
+
+let q=document.getElementById("question").value.toLowerCase();
+
+let answer="";
+
+if(q.includes("oxygen")){
+answer="<h3>🫁 Oxygen Levels</h3><p>A typical oxygen saturation for many healthy adults is around <b>95–100%</b>. Lower readings may have many possible causes and should be interpreted by a healthcare professional, especially if accompanied by symptoms.</p>";
+}
+
+else if(q.includes("asthma")){
+answer="<h3>🌬 Asthma</h3><p>Asthma is a long-term condition that can cause wheezing, coughing, chest tightness and shortness of breath. Triggers vary and treatment plans are personalised by healthcare professionals.</p>";
+}
+
+else if(q.includes("smoking")){
+answer="<h3>🚭 Smoking</h3><p>Smoking can damage the lungs and increase the risk of respiratory and cardiovascular disease. Stopping smoking is one of the most effective ways to improve long-term lung health.</p>";
+}
+
+else if(q.includes("exercise")){
+answer="<h3>🏃 Exercise</h3><p>Regular physical activity can improve cardiovascular fitness and lung efficiency. Start gradually and seek medical advice if exercise causes concerning symptoms.</p>";
+}
+
+else if(q.includes("copd")){
+answer="<h3>🫁 COPD</h3><p>COPD is a chronic lung disease that makes breathing more difficult over time. Early assessment and treatment can help manage symptoms.</p>";
+}
+
+else if(q.includes("covid")){
+answer="<h3>🦠 Respiratory Infections</h3><p>Respiratory infections can temporarily affect breathing. If symptoms are severe or worsening, seek medical advice promptly.</p>";
+}
+
+else if(q.includes("sleep")){
+answer="<h3>😴 Sleep</h3><p>Poor sleep can affect overall wellbeing and may worsen some breathing conditions. Good sleep habits are an important part of health.</p>";
+}
+
+else if(q.includes("help") || q.includes("emergency")){
+answer="<h3>🚨 Emergency Warning</h3><p>If someone has severe difficulty breathing, chest pain, blue lips, becomes difficult to wake, or is confused, seek emergency medical care immediately.</p>";
+}
+
+else{
+answer="<h3>🤖 Lifeline AI</h3><p>I can answer questions about:</p><ul><li>Oxygen levels</li><li>Asthma</li><li>COPD</li><li>Smoking</li><li>Exercise</li><li>Sleep</li><li>Respiratory infections</li><li>Emergency warning signs</li></ul><p>This assistant provides educational information only and is not a substitute for professional medical advice or diagnosis.</p>";
+}
+
+document.getElementById("aiAnswer").innerHTML=answer;
+
+}
+
+</script>
+
+</body>
+</html>
